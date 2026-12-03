@@ -20,4 +20,13 @@ node build.js
 cd _site && python3 -m http.server 8000
 ```
 
-Al pasar al dominio propio, cambia `BASE_URL` en `sitio.js`.
+## Publicación
+
+- **Sitio oficial (hosting cPanel):** `www.compusis.edu.co`. Se genera con
+  `HOSTING=apache OUT_DIR=_hosting node build.js`, que agrega el `.htaccess` (página 404, HTTPS,
+  redirección a www y cabeceras de seguridad). GitHub Actions lo sube por FTPS en cada cambio
+  cuando existen la variable `FTP_SERVER` y los secretos `FTP_USERNAME` y `FTP_PASSWORD`
+  (Settings > Secrets and variables > Actions). `FTP_DIR` es opcional (por defecto `./public_html/`).
+- **Vista previa:** https://santizamb.github.io/compusis/ (no indexada por buscadores).
+
+La dirección oficial está en `BASE_URL` de `sitio.js`.

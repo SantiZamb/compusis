@@ -1,8 +1,9 @@
 // Datos generales del sitio: contacto, sedes, categorías de tecnología, industrias, guías y marcas.
-// Al cambiar al dominio propio, actualice solo BASE_URL (debe terminar en "/").
+// BASE_URL es la dirección pública del sitio (debe terminar en "/").
+// La copia de vista previa en GitHub Pages la reemplaza con SITE_URL (ver .github/workflows/publicar.yml).
 
 const SITIO = {
-  BASE_URL: "https://santizamb.github.io/compusis/",
+  BASE_URL: "https://www.compusis.edu.co/",
   nombre: "Compusis de Colombia",
   // Educación (programas, cursos y capacitación): línea de Fontibón, centralizada en Q10.
   // Tecnología (equipos y soluciones): línea comercial.

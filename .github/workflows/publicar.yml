@@ -15,6 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Vista previa en GitHub Pages (no indexada por buscadores)
   build:
     runs-on: ubuntu-latest
     steps:
@@ -23,6 +24,9 @@ jobs:
         with:
           node-version: 22
       - run: node build.js
+        env:
+          SITE_URL: https://santizamb.github.io/compusis/
+          PREVIEW: "1"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
@@ -36,3 +40,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Sitio oficial en el hosting cPanel (www.compusis.edu.co).
+  # Se activa al crear la variable FTP_SERVER y los secretos FTP_USERNAME y FTP_PASSWORD
+  # en Settings > Secrets and variables > Actions. FTP_DIR es opcional (por defecto ./public_html/).
+  hosting:
+    if: vars.FTP_SERVER != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node build.js
+        env:
+          HOSTING: apache
+          OUT_DIR: _hosting
+      - uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+        with:
+          server: ${{ vars.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          protocol: ftps
+          local-dir: ./_hosting/
+          server-dir: ${{ vars.FTP_DIR || './public_html/' }}

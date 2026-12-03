@@ -1,6 +1,11 @@
 // Genera el sitio estático en _site/ a partir de los archivos de datos:
 //   productos.js, cursos.js, tecnicos.js y sitio.js
 // Uso: node build.js
+// Variables opcionales:
+//   SITE_URL   dirección pública del sitio (por defecto SITIO.BASE_URL), termina en "/"
+//   OUT_DIR    carpeta de salida (por defecto _site)
+//   HOSTING    "apache" para hosting cPanel: agrega .htaccess (404, HTTPS, www y cabeceras)
+//   PREVIEW    "1" para una copia de vista previa que no deben indexar los buscadores
 // Cada ruta (educacion/cursos/<slug>/, tecnologia/productos/<id>/, ...) se escribe como una
 // carpeta con su index.html, así los enlaces directos funcionan en GitHub Pages.
 
@@ -9,7 +14,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = __dirname;
-const OUT = path.join(ROOT, "_site");
+const OUT = path.resolve(ROOT, process.env.OUT_DIR || "_site");
 
 function load(file, names) {
   const ctx = {};
@@ -22,6 +27,9 @@ const { CATEGORIES, PRODUCTS } = load("productos.js", ["CATEGORIES", "PRODUCTS"]
 const { CURSOS } = load("cursos.js", ["CURSOS"]);
 const { TECNICOS } = load("tecnicos.js", ["TECNICOS"]);
 const { SITIO, SEDES, TECH_GROUPS, INDUSTRIAS, GUIAS, MARCAS } = load("sitio.js", ["SITIO", "SEDES", "TECH_GROUPS", "INDUSTRIAS", "GUIAS", "MARCAS"]);
+if (process.env.SITE_URL) SITIO.BASE_URL = process.env.SITE_URL;
+if (!SITIO.BASE_URL.endsWith("/")) throw new Error("SITE_URL / BASE_URL debe terminar en /");
+const PREVIEW = process.env.PREVIEW === "1";
 
 // ---------- Utilidades ----------
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -1100,7 +1108,7 @@ function render(p) {
   ${p.base ? `<base href="${new URL(SITIO.BASE_URL).pathname}">` : ""}
   <title>${esc(title)}</title>
   <meta name="description" content="${esc(p.desc)}">
-  ${p.noindex ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
+  ${p.noindex || PREVIEW ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${canonical}">`}
   <meta name="theme-color" content="#2b366d">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
@@ -1207,8 +1215,43 @@ for (const [from, to] of Object.entries(REDIRECTS)) write(from.endsWith("/") ? `
 
 fs.cpSync(path.join(ROOT, "assets"), path.join(OUT, "assets"), { recursive: true, filter: (src) => !src.endsWith(".gitkeep") && !src.endsWith(".DS_Store") });
 for (const f of ["styles.css", "app.js"]) fs.copyFileSync(path.join(ROOT, f), path.join(OUT, f));
-write(".nojekyll", "");
-write("robots.txt", `User-agent: *\nAllow: /\nSitemap: ${SITIO.BASE_URL}sitemap.xml\n`);
+write("robots.txt", PREVIEW ? "User-agent: *\nDisallow: /\n" : `User-agent: *\nAllow: /\nSitemap: ${SITIO.BASE_URL}sitemap.xml\n`);
+if (process.env.HOSTING === "apache") {
+  const { host, pathname } = new URL(SITIO.BASE_URL);
+  const apex = host.replace(/^www\./, "");
+  write(".htaccess", `# Generado por build.js
+DirectoryIndex index.html
+Options -Indexes
+AddDefaultCharset utf-8
+AddType image/webp .webp
+AddType font/woff2 .woff2
+ErrorDocument 404 ${pathname}404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Todo por HTTPS y en ${host}
+  RewriteCond %{HTTPS} !=on [OR]
+  RewriteCond %{HTTP_HOST} !^${host.replace(/\./g, "\\.")}$ [NC]
+  RewriteCond %{HTTP_HOST} ^(www\\.)?${apex.replace(/\./g, "\\.")}$ [NC]
+  RewriteRule ^ https://${host}%{REQUEST_URI} [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "DENY"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  <FilesMatch "\\.(css|js|webp|png|jpg|woff2|pdf|xlsx)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "\\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
+`);
+} else {
+  write(".nojekyll", "");
+}
 const today = new Date().toISOString().slice(0, 10);
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
@@ -1216,4 +1259,4 @@ ${pages.filter((p) => !p.noindex).map((p) => `  <url><loc>${SITIO.BASE_URL}${p.r
 </urlset>
 `);
 
-console.log(`Sitio generado en _site/: ${pages.length} páginas, ${Object.keys(REDIRECTS).length} redirecciones.`);
+console.log(`Sitio generado en ${path.relative(ROOT, OUT)}/: ${pages.length} páginas, ${Object.keys(REDIRECTS).length} redirecciones.`);
