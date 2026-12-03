@@ -12,6 +12,8 @@ const SITIO = {
   correo: "soporte@compusis.edu.co",
   plataforma: "https://site2.q10.com/login?ReturnUrl=%2F&aplentId=e5a3adba-d8db-4343-bf0a-eb21a2a2d727",
   preinscripcion: "https://site4.q10.com/preinscripcion?aplentId=e5a3adba-d8db-4343-bf0a-eb21a2a2d727",
+  // Subdominios del hosting que redirigen a otro sitio (solo en el hosting cPanel)
+  redireccionesSubdominio: { "campusvirtual.compusis.edu.co": "https://site2.q10.com/login?ReturnUrl=%2F&aplentId=e5a3adba-d8db-4343-bf0a-eb21a2a2d727" },
 };
 
 const SEDES = [

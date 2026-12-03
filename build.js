@@ -1229,7 +1229,10 @@ ErrorDocument 404 ${pathname}404.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Todo por HTTPS y en ${host}
+${Object.entries(SITIO.redireccionesSubdominio || {}).map(([sub, dest]) => `  # ${sub}
+  RewriteCond %{HTTP_HOST} ^${sub.replace(/\./g, "\\.")}$ [NC]
+  RewriteRule ^ ${dest.replace(/%/g, "\\%")} [R=302,L,NE]
+`).join("")}  # Todo por HTTPS y en ${host}
   RewriteCond %{HTTPS} !=on [OR]
   RewriteCond %{HTTP_HOST} !^${host.replace(/\./g, "\\.")}$ [NC]
   RewriteCond %{HTTP_HOST} ^(www\\.)?${apex.replace(/\./g, "\\.")}$ [NC]
