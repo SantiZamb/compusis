@@ -7,8 +7,8 @@ const SITIO = {
   nombre: "Compusis de Colombia",
   // Educación (programas, cursos y capacitación): línea de Fontibón, centralizada en Q10.
   // Tecnología (equipos y soluciones): línea comercial.
-  whatsapp: { academica: "573133253236", comercial: "573108721135" },
-  telefonos: { academica: ["313 325 3236"], comercial: ["310 872 1135", "317 377 6690"] },
+  whatsapp: { academica: "573133253236", comercial: "573001503455" },
+  telefonos: { academica: ["313 325 3236"], comercial: ["300 150 3455", "317 377 6690"] },
   correo: "soporte@compusis.edu.co",
   plataforma: "https://site2.q10.com/login?ReturnUrl=%2F&aplentId=e5a3adba-d8db-4343-bf0a-eb21a2a2d727",
   preinscripcion: "https://site4.q10.com/preinscripcion?aplentId=e5a3adba-d8db-4343-bf0a-eb21a2a2d727",
